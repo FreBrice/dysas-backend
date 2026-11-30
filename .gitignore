@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+
+# Variables de entorno
+.env*
+.env.test
+!.env.example
+
+# Logs y temporales
+*.log
+.DS_Store
