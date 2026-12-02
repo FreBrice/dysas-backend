@@ -1,0 +1,36 @@
+import { z } from "zod";
+
+const requerida = (min = 1) =>
+  z.string({ error: "falta" }).min(min, `longitud mínima: ${min}`);
+
+const envSchema = z.object({
+  NODE_ENV: z
+    .enum(["development", "test", "production"])
+    .default("development"),
+  PORT: z.coerce.number().int().positive().default(3000),
+  DATABASE_URL: requerida(),
+  JWT_SECRET: requerida(32),
+  JWT_EXPIRES_IN: requerida(),
+  CORS_ORIGINS: requerida(),
+});
+
+const parsed = envSchema.safeParse(process.env);
+
+if (!parsed.success) {
+  console.error("Error en variables de entorno:");
+  for (const issue of parsed.error.issues) {
+    console.error(`- ${issue.path.join(".")}: ${issue.message}`);
+  }
+  process.exit(1);
+}
+
+export const env = Object.freeze({
+  nodeEnv: parsed.data.NODE_ENV,
+  port: parsed.data.PORT,
+  databaseUrl: parsed.data.DATABASE_URL,
+  jwtSecret: parsed.data.JWT_SECRET,
+  jwtExpiresIn: parsed.data.JWT_EXPIRES_IN,
+  corsOrigins: parsed.data.CORS_ORIGINS.split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean),
+});
