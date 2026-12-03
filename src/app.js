@@ -2,6 +2,7 @@ import cors from "cors";
 import express from "express";
 import helmet from "helmet";
 import { env } from "./config/env.js";
+import { pool } from "./config/db.js";
 
 const MENSAJES = {
   400: "La petición no es válida.",
@@ -15,8 +16,13 @@ export function createApp() {
   app.use(cors({ origin: env.corsOrigins }));
   app.use(express.json({ limit: "10kb" }));
 
-  app.get("/api/health", (_req, res) => {
-    res.json({ ok: true });
+  app.get("/api/health", async (_req, res) => {
+    try {
+      await pool.query("SELECT 1");
+      res.json({ ok: true });
+    } catch {
+      res.status(503).json({ message: "Base de datos no disponible." });
+    }
   });
 
   app.use((_req, res) => {
