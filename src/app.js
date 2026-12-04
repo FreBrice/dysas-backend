@@ -3,6 +3,7 @@ import express from "express";
 import helmet from "helmet";
 import { env } from "./config/env.js";
 import { pool } from "./config/db.js";
+import { createContactRouter } from "./routes/contact.routes.js";
 
 const MENSAJES = {
   400: "La petición no es válida.",
@@ -24,6 +25,8 @@ export function createApp() {
       res.status(503).json({ message: "Base de datos no disponible." });
     }
   });
+
+  app.use("/api/contacts", createContactRouter());
 
   app.use((_req, res) => {
     res.status(404).json({ message: "Ruta no encontrada." });
