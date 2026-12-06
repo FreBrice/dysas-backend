@@ -9,3 +9,13 @@ export async function createContact({ nombres, telefono, correo, mensaje }) {
   );
   return rows[0];
 }
+
+export async function listContacts() {
+  const { rows } = await pool.query(
+    `SELECT id, nombres, telefono, correo, mensaje, created_at AS "createdAt"
+     FROM contactos
+     ORDER BY created_at DESC, id DESC
+     LIMIT 200`,
+  );
+  return rows;
+}

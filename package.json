@@ -10,7 +10,7 @@
     "migrate": "node --env-file-if-exists=.env node_modules/node-pg-migrate/bin/node-pg-migrate.js",
     "migrate:test": "node --env-file-if-exists=.env.test node_modules/node-pg-migrate/bin/node-pg-migrate.js",
     "create-admin": "node --env-file-if-exists=.env scripts/create-admin.js",
-    "test": "node --env-file-if-exists=.env.test --test",
+    "test": "node --env-file-if-exists=.env.test --test --test-concurrency=1",
     "lint": "eslint ."
   },
   "keywords": [],
