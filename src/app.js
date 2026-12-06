@@ -4,6 +4,7 @@ import helmet from "helmet";
 import { env } from "./config/env.js";
 import { pool } from "./config/db.js";
 import { createContactRouter } from "./routes/contact.routes.js";
+import { createAuthRouter } from "./routes/auth.routes.js";
 
 const MENSAJES = {
   400: "La petición no es válida.",
@@ -27,6 +28,7 @@ export function createApp() {
   });
 
   app.use("/api/contacts", createContactRouter());
+  app.use("/api/auth", createAuthRouter());
 
   app.use((_req, res) => {
     res.status(404).json({ message: "Ruta no encontrada." });
