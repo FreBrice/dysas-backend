@@ -22,6 +22,9 @@ export const createContactSchema = z.object(
       .trim()
       .min(5, "El mensaje debe tener al menos 5 caracteres.")
       .max(2000, "El mensaje no puede superar los 2000 caracteres."),
+    privacidad: z.literal(true, {
+      error: "Debes aceptar el aviso de privacidad.",
+    }),
   },
   { error: "Los datos enviados no son válidos." },
 );

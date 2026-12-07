@@ -16,6 +16,7 @@ const valido = {
   telefono: "600 000 000",
   correo: "ana@example.com",
   mensaje: "Quiero una cocina a medida.",
+  privacidad: true,
 };
 
 const enviar = (app, datos) => request(app).post("/api/contacts").send(datos);
@@ -49,6 +50,10 @@ describe("POST /api/contacts", () => {
     assert.equal(rows[0].telefono, "600 000 000");
     assert.equal(rows[0].correo, "ana@example.com");
     assert.equal(rows[0].mensaje, "Quiero una cocina a medida.");
+    assert.ok(
+      rows[0].privacidad_aceptada_at instanceof Date,
+      "debe guardar cuándo aceptó la privacidad",
+    );
   });
 
   it("quita espacios y pasa el correo a minúsculas", async () => {
@@ -57,6 +62,7 @@ describe("POST /api/contacts", () => {
       telefono: " 600 000 000 ",
       correo: "  ANA@Example.COM ",
       mensaje: "  Quiero una cocina  ",
+      privacidad: true,
     });
 
     assert.equal(res.status, 201);
@@ -110,6 +116,21 @@ describe("POST /api/contacts", () => {
       "mensaje demasiado largo",
       { ...valido, mensaje: "a".repeat(2001) },
       "El mensaje no puede superar los 2000 caracteres.",
+    ],
+    [
+      "falta la privacidad",
+      { ...valido, privacidad: undefined },
+      "Debes aceptar el aviso de privacidad.",
+    ],
+    [
+      "privacidad en false",
+      { ...valido, privacidad: false },
+      "Debes aceptar el aviso de privacidad.",
+    ],
+    [
+      "privacidad como texto",
+      { ...valido, privacidad: "true" },
+      "Debes aceptar el aviso de privacidad.",
     ],
     ["cuerpo que no es un objeto", [], "Los datos enviados no son válidos."],
   ];
