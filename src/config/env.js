@@ -12,6 +12,7 @@ const envSchema = z.object({
   JWT_SECRET: requerida(32),
   JWT_EXPIRES_IN: requerida(),
   CORS_ORIGINS: requerida(),
+  TRUST_PROXY: z.coerce.number().int().min(0).default(0),
 });
 
 const parsed = envSchema.safeParse(process.env);
@@ -30,6 +31,7 @@ export const env = Object.freeze({
   databaseUrl: parsed.data.DATABASE_URL,
   jwtSecret: parsed.data.JWT_SECRET,
   jwtExpiresIn: parsed.data.JWT_EXPIRES_IN,
+  trustProxy: parsed.data.TRUST_PROXY,
   corsOrigins: parsed.data.CORS_ORIGINS.split(",")
     .map((origin) => origin.trim())
     .filter(Boolean),

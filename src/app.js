@@ -11,12 +11,14 @@ const MENSAJES = {
   413: "La petición es demasiado grande.",
 };
 
-export function createApp() {
+export function createApp({ trustProxy = env.trustProxy } = {}) {
   const app = express();
 
   app.use(helmet());
   app.use(cors({ origin: env.corsOrigins }));
   app.use(express.json({ limit: "10kb" }));
+
+  app.set("trust proxy", trustProxy);
 
   app.get("/api/health", async (_req, res) => {
     try {
@@ -34,9 +36,17 @@ export function createApp() {
     res.status(404).json({ message: "Ruta no encontrada." });
   });
 
-  app.use((err, _req, res, _next) => {
+  app.use((err, _req, res, next) => {
+    if (res.headersSent) {
+      return next(err);
+    }
+
     const status = err.status || 500;
-    if (status >= 500) console.error(err);
+
+    if (status >= 500) {
+      console.error(err);
+    }
+
     res.status(status).json({
       message: MENSAJES[status] ?? "Error interno del servidor.",
     });
