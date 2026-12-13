@@ -24,11 +24,11 @@ const listar = (token) =>
     .get("/api/contacts")
     .set(token ? { Authorization: `Bearer ${token}` } : {});
 
-async function insertar(nombres, creadoEn) {
+async function insertar(nombres, creadoEn, privacidad = true) {
   await pool.query(
-    `INSERT INTO contactos (nombres, telefono, correo, mensaje, created_at)
-     VALUES ($1, '600 000 000', 'ana@example.com', 'Quiero una cocina', $2)`,
-    [nombres, creadoEn],
+    `INSERT INTO contactos (nombres, telefono, correo, mensaje, privacidad, privacidad_aceptada_at, created_at)
+     VALUES ($1, '600 000 000', 'ana@example.com', 'Quiero una cocina', $2, $3, $4)`,
+    [nombres, privacidad, privacidad ? creadoEn : null, creadoEn],
   );
 }
 
@@ -77,6 +77,28 @@ describe("GET /api/contacts", () => {
         telefono: "600 000 000",
         correo: "ana@example.com",
         mensaje: "Quiero una cocina",
+        privacidad: true,
+        privacidadAceptadaAt: "2026-03-01T10:00:00.000Z",
+        createdAt: "2026-03-01T10:00:00.000Z",
+      },
+    ]);
+  });
+
+  it("devuelve la privacidad rechazada como false y sin fecha de aceptación", async () => {
+    await insertar("Sin Privacidad", "2026-03-01T10:00:00Z", false);
+
+    const res = await listar(firmar());
+
+    assert.equal(res.status, 200);
+    assert.deepEqual(res.body, [
+      {
+        id: 1,
+        nombres: "Sin Privacidad",
+        telefono: "600 000 000",
+        correo: "ana@example.com",
+        mensaje: "Quiero una cocina",
+        privacidad: false,
+        privacidadAceptadaAt: null,
         createdAt: "2026-03-01T10:00:00.000Z",
       },
     ]);

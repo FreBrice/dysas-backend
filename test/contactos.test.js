@@ -50,9 +50,28 @@ describe("POST /api/contacts", () => {
     assert.equal(rows[0].telefono, "600 000 000");
     assert.equal(rows[0].correo, "ana@example.com");
     assert.equal(rows[0].mensaje, "Quiero una cocina a medida.");
+    assert.equal(rows[0].privacidad, true, "debe guardar la privacidad aceptada");
     assert.ok(
       rows[0].privacidad_aceptada_at instanceof Date,
       "debe guardar cuándo aceptó la privacidad",
+    );
+  });
+
+  it("guarda el contacto aunque se rechace la privacidad", async () => {
+    const res = await enviar(createApp(), { ...valido, privacidad: false });
+
+    assert.equal(res.status, 201);
+    assert.deepEqual(res.body, { id: 1 });
+
+    const { rows } = await pool.query("SELECT * FROM contactos WHERE id = $1", [
+      res.body.id,
+    ]);
+    assert.equal(rows[0].nombres, "Ana Pérez");
+    assert.equal(rows[0].privacidad, false, "debe guardar la privacidad rechazada");
+    assert.equal(
+      rows[0].privacidad_aceptada_at,
+      null,
+      "no debe marcar fecha de aceptación si se rechazó",
     );
   });
 
@@ -120,17 +139,12 @@ describe("POST /api/contacts", () => {
     [
       "falta la privacidad",
       { ...valido, privacidad: undefined },
-      "Debes aceptar el aviso de privacidad.",
-    ],
-    [
-      "privacidad en false",
-      { ...valido, privacidad: false },
-      "Debes aceptar el aviso de privacidad.",
+      "Indica si aceptas o rechazas el aviso de privacidad.",
     ],
     [
       "privacidad como texto",
       { ...valido, privacidad: "true" },
-      "Debes aceptar el aviso de privacidad.",
+      "Indica si aceptas o rechazas el aviso de privacidad.",
     ],
     ["cuerpo que no es un objeto", [], "Los datos enviados no son válidos."],
   ];
