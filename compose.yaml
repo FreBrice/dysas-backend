@@ -27,7 +27,8 @@ services:
       PORT: 3000
       DATABASE_URL: postgres://dysas:${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD en el archivo .env}@db:5432/dysas
       JWT_SECRET: ${JWT_SECRET:?Falta JWT_SECRET en el archivo .env}
-      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-8h}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-15m}
+      REFRESH_EXPIRES_IN: ${REFRESH_EXPIRES_IN:-7d}
       CORS_ORIGINS: ${CORS_ORIGINS:?Falta CORS_ORIGINS en el archivo .env}
       # Un proxy delante (Caddy o Cloudflare Tunnel): así req.ip es la IP del visitante
       TRUST_PROXY: 1

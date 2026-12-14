@@ -26,7 +26,7 @@ describe("POST /api/auth/login", () => {
   });
 
   beforeEach(async () => {
-    await pool.query("TRUNCATE usuarios RESTART IDENTITY");
+    await pool.query("TRUNCATE refresh_tokens, usuarios RESTART IDENTITY");
     await pool.query(
       "INSERT INTO usuarios (email, password_hash) VALUES ($1, $2)",
       [EMAIL, passwordHash],
@@ -43,7 +43,7 @@ describe("POST /api/auth/login", () => {
     assert.equal(res.status, 200);
     assert.deepEqual(res.body.user, { email: EMAIL, role: "admin" });
 
-    const { header, payload } = jwt.verify(res.body.token, env.jwtSecret, {
+    const { header, payload } = jwt.verify(res.body.accessToken, env.jwtSecret, {
       algorithms: ["HS256"],
       complete: true,
     });

@@ -15,7 +15,8 @@ export function createApp({ trustProxy = env.trustProxy } = {}) {
   const app = express();
 
   app.use(helmet());
-  app.use(cors({ origin: env.corsOrigins }));
+  // credentials: true permite enviar/recibir la cookie HttpOnly del refresh
+  app.use(cors({ origin: env.corsOrigins, credentials: true }));
   app.use(express.json({ limit: "10kb" }));
 
   app.set("trust proxy", trustProxy);
