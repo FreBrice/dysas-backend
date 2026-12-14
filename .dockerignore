@@ -5,7 +5,7 @@ node_modules
 test
 coverage
 *.log
-Dockerfile
+dockerfile
 compose.yaml
 .dockerignore
 eslint.config.js
