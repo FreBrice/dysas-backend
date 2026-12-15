@@ -32,6 +32,9 @@ services:
       CORS_ORIGINS: ${CORS_ORIGINS:?Falta CORS_ORIGINS en el archivo .env}
       # Un proxy delante (Caddy o Cloudflare Tunnel): así req.ip es la IP del visitante
       TRUST_PROXY: 1
+      # El entrypoint crea/actualiza el admin al arrancar (idempotente) si están definidos
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
     # Solo accesible desde el propio servidor: el proxy HTTPS entra por aquí
     ports:
       - "127.0.0.1:3000:3000"
