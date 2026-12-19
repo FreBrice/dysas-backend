@@ -4,9 +4,8 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: dysas
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD en el archivo .env}
+      POSTGRES_PASSWORD: teamoanghy11$
       POSTGRES_DB: dysas
-    # Sin "ports": la base solo es visible para la API dentro de la red de Docker
     volumes:
       - db-data:/var/lib/postgresql
     healthcheck:
@@ -14,28 +13,37 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+  migrate:
+    image: dysas-api
+    pull_policy: never
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://dysas:${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD en el archivo .env}@db:5432/dysas
+    command: node node_modules/node-pg-migrate/bin/node-pg-migrate.js up
 
   api:
     build: .
+    image: dysas-api
     restart: unless-stopped
     init: true
     depends_on:
+      migrate:
+        condition: service_completed_succesfully
       db:
         condition: service_healthy
     environment:
       NODE_ENV: production
       PORT: 3000
       DATABASE_URL: postgres://dysas:${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD en el archivo .env}@db:5432/dysas
-      JWT_SECRET: ${JWT_SECRET:?Falta JWT_SECRET en el archivo .env}
+      JWT_SECRET: 36dd80342aac117e089baa20689904108378abddbc6bc087e8b106f5d8a94e25
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-15m}
       REFRESH_EXPIRES_IN: ${REFRESH_EXPIRES_IN:-7d}
-      CORS_ORIGINS: ${CORS_ORIGINS:?Falta CORS_ORIGINS en el archivo .env}
-      # Un proxy delante (Caddy o Cloudflare Tunnel): así req.ip es la IP del visitante
+      CORS_ORIGINS: https://dysas-frontend.pages.dev,http://localhost:5173
       TRUST_PROXY: 1
-      # El entrypoint crea/actualiza el admin al arrancar (idempotente) si están definidos
-      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
-    # Solo accesible desde el propio servidor: el proxy HTTPS entra por aquí
+      ADMIN_EMAIL: dysasadmin@dysas.com
+      ADMIN_PASSWORD: nLYoI5s3Qls09zcTFoeaK2T0
     ports:
       - "127.0.0.1:3000:3000"
     healthcheck:
