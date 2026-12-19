@@ -12,6 +12,8 @@ COPY package.json ./
 COPY src ./src
 COPY migrations ./migrations
 COPY scripts ./scripts
+COPY docker ./docker
+RUN chmod +x docker/entrypoint.sh
 USER node
 EXPOSE 3000
-CMD ["node", "src/server.js"]
+CMD ["sh", "docker/entrypoint.sh"]

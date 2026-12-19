@@ -11,6 +11,10 @@ const envSchema = z.object({
   DATABASE_URL: requerida(),
   JWT_SECRET: requerida(32),
   JWT_EXPIRES_IN: requerida(),
+  REFRESH_EXPIRES_IN: requerida().regex(
+    /^\d+[smhd]$/i,
+    "formato: 15m, 8h, 7d...",
+  ),
   CORS_ORIGINS: requerida(),
   TRUST_PROXY: z.coerce.number().int().min(0).default(0),
 });
@@ -31,6 +35,7 @@ export const env = Object.freeze({
   databaseUrl: parsed.data.DATABASE_URL,
   jwtSecret: parsed.data.JWT_SECRET,
   jwtExpiresIn: parsed.data.JWT_EXPIRES_IN,
+  refreshExpiresIn: parsed.data.REFRESH_EXPIRES_IN,
   trustProxy: parsed.data.TRUST_PROXY,
   corsOrigins: parsed.data.CORS_ORIGINS.split(",")
     .map((origin) => origin.trim())
