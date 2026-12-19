@@ -30,7 +30,7 @@ services:
     init: true
     depends_on:
       migrate:
-        condition: service_completed_succesfully
+        condition: service_completed_successfully
       db:
         condition: service_healthy
     environment:
