@@ -40,7 +40,7 @@ services:
       JWT_SECRET: 36dd80342aac117e089baa20689904108378abddbc6bc087e8b106f5d8a94e25
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-15m}
       REFRESH_EXPIRES_IN: ${REFRESH_EXPIRES_IN:-7d}
-      CORS_ORIGINS: https://dysas-frontend.pages.dev,http://localhost:5173
+      CORS_ORIGINS: ${CORS_ORIGINS}
       TRUST_PROXY: 1
       ADMIN_EMAIL: dysasadmin@dysas.com
       ADMIN_PASSWORD: nLYoI5s3Qls09zcTFoeaK2T0
